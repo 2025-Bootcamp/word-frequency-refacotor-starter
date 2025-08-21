@@ -3,9 +3,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
-import java.io.CharArrayWriter;
-
-import java.time.LocalDateTime;
 
 public class WordFrequencyGame {
     public String getResult(String inputStr){
@@ -18,33 +15,33 @@ public class WordFrequencyGame {
             try {
 
                 //split the input string with 1 to n pieces of spaces
-                String[] arr = inputStr.split("\\s+");
+                String[] wordsList = inputStr.split("\\s+");
 
-                List<Input> inputList = new ArrayList<>();
-                for (String s : arr) {
-                    Input input = new Input(s, 1);
-                    inputList.add(input);
+                List<Input> inputWordsList = new ArrayList<>();
+                for (String word : wordsList) {
+                    Input input = new Input(word, 1);
+                    inputWordsList.add(input);
                 }
 
                 //get the map for the next step of sizing the same word
-                Map<String, List<Input>> map =getListMap(inputList);
+                Map<String, List<Input>> wordsListMap =getListMap(inputWordsList);
 
                 List<Input> list = new ArrayList<>();
-                for (Map.Entry<String, List<Input>> entry : map.entrySet()){
-                    Input input = new Input(entry.getKey(), entry.getValue().size());
+                for (Map.Entry<String, List<Input>> wordsCountResult : wordsListMap.entrySet()){
+                    Input input = new Input(wordsCountResult.getKey(), wordsCountResult.getValue().size());
                     list.add(input);
                 }
-                inputList = list;
+                inputWordsList = list;
 
-                inputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
+                inputWordsList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
 
-                StringJoiner joiner = new StringJoiner("\n");
-                for (Input w : inputList) {
+                StringJoiner result = new StringJoiner("\n");
+                for (Input w : inputWordsList) {
                     String s = w.getValue() + " " +w.getWordCount();
-                    joiner.add(s);
+                    result.add(s);
                 }
-                return joiner.toString();
-            } catch (Exception e) {
+                return result.toString();
+            } catch (Exception error) {
 
 
                 return "Calculate Error";
