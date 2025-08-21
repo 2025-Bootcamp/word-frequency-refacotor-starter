@@ -17,16 +17,20 @@ public class WordFrequencyGame {
 
             List<Input> sortedSolitInputList = getSortedInputList(splitInputMap);
 
-            StringJoiner joiner = new StringJoiner("\n");
-            for (Input w : sortedSolitInputList) {
-                String s = w.getValue() + " " + w.getWordCount();
-                joiner.add(s);
-            }
-            return joiner.toString();
+            return getJoinedString(sortedSolitInputList);
         } catch (Exception e) {
             return "Calculate Error";
         }
 
+    }
+
+    private String getJoinedString(List<Input> sortedSolitInputList) {
+        StringJoiner joiner = new StringJoiner("\n");
+        for (Input w : sortedSolitInputList) {
+            String s = w.getValue() + " " + w.getWordCount();
+            joiner.add(s);
+        }
+        return joiner.toString();
     }
 
     private List<Input> getSortedInputList(Map<String, List<Input>> map) {
