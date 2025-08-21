@@ -17,4 +17,8 @@ public class Input {
     }
 
 
+    public void setWordCount(int count) {
+        this.count = count;
+    }
+
 }
