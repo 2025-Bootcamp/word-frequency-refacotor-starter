@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,10 +40,8 @@ public class WordFrequencyGame {
         String[] arr = inputStr.split("\\s+");
 
         List<Input> inputList = new ArrayList<>();
-        for (String s : arr) {
-            Input input = new Input(s, 1);
-            inputList.add(input);
-        }
+        Arrays.stream(arr)
+                .forEach(s -> inputList.add(new Input(s, 1)));
         return inputList;
     }
 
