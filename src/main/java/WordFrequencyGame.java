@@ -1,9 +1,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 
@@ -21,7 +19,6 @@ public class WordFrequencyGame {
         } catch (Exception e) {
             return "Calculate Error";
         }
-
     }
 
     private String getJoinedString(List<Input> sortedSplitInputList) {
@@ -50,6 +47,4 @@ public class WordFrequencyGame {
         return inputList.stream()
                 .collect(Collectors.groupingBy(Input::getValue));
     }
-
-
 }
