@@ -15,14 +15,7 @@ public class WordFrequencyGame {
             //get the map for the next step of sizing the same word
             Map<String, List<Input>> map = getListMap(splitInputList);
 
-            List<Input> list = new ArrayList<>();
-            for (Map.Entry<String, List<Input>> entry : map.entrySet()) {
-                Input input = new Input(entry.getKey(), entry.getValue().size());
-                list.add(input);
-            }
-            splitInputList = list;
-
-            splitInputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
+            splitInputList = getSortedInputList(map);
 
             StringJoiner joiner = new StringJoiner("\n");
             for (Input w : splitInputList) {
@@ -34,6 +27,19 @@ public class WordFrequencyGame {
             return "Calculate Error";
         }
 
+    }
+
+    private List<Input> getSortedInputList(Map<String, List<Input>> map) {
+        List<Input> splitInputList;
+        List<Input> list = new ArrayList<>();
+        for (Map.Entry<String, List<Input>> entry : map.entrySet()) {
+            Input input = new Input(entry.getKey(), entry.getValue().size());
+            list.add(input);
+        }
+        splitInputList = list;
+
+        splitInputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
+        return splitInputList;
     }
 
     private List<Input> getSplitInputs(String inputStr) {
