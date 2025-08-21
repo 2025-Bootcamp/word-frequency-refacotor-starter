@@ -15,22 +15,19 @@ public class WordFrequencyGame {
             //get the map for the next step of sizing the same word
             Map<String, List<Input>> splitInputMap = getListMap(splitInputList);
 
-            List<Input> sortedSolitInputList = getSortedInputList(splitInputMap);
+            List<Input> sortedSplitInputList = getSortedInputList(splitInputMap);
 
-            return getJoinedString(sortedSolitInputList);
+            return getJoinedString(sortedSplitInputList);
         } catch (Exception e) {
             return "Calculate Error";
         }
 
     }
 
-    private String getJoinedString(List<Input> sortedSolitInputList) {
-        StringJoiner joiner = new StringJoiner("\n");
-        for (Input w : sortedSolitInputList) {
-            String s = w.getValue() + " " + w.getWordCount();
-            joiner.add(s);
-        }
-        return joiner.toString();
+    private String getJoinedString(List<Input> sortedSplitInputList) {
+        return sortedSplitInputList.stream()
+                .map(w -> w.getValue() + " " + w.getWordCount())
+                .collect(Collectors.joining("\n"));
     }
 
     private List<Input> getSortedInputList(Map<String, List<Input>> map) {
