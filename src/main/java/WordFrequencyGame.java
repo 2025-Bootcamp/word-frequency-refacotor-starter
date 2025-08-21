@@ -1,76 +1,62 @@
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.StringJoiner;
-import java.io.CharArrayWriter;
+import java.util.*;
+import java.util.stream.Collectors;
 
-import java.time.LocalDateTime;
 
 public class WordFrequencyGame {
     public String getResult(String inputStr){
 
 
-        if (inputStr.split("\\s+").length==1) {
-            return inputStr + " 1";
-        } else {
+        if (inputStr.split("\\s+").length==1) return inputStr + " 1";
+        try {
+            //split the input string with 1 to n pieces of spaces
+            String[] word_list = inputStr.split("\\s+");
 
-            try {
+            List<Input> word_count = countWords(word_list);
 
-                //split the input string with 1 to n pieces of spaces
-                String[] arr = inputStr.split("\\s+");
-
-                List<Input> inputList = new ArrayList<>();
-                for (String s : arr) {
-                    Input input = new Input(s, 1);
-                    inputList.add(input);
-                }
-
-                //get the map for the next step of sizing the same word
-                Map<String, List<Input>> map =getListMap(inputList);
-
-                List<Input> list = new ArrayList<>();
-                for (Map.Entry<String, List<Input>> entry : map.entrySet()){
-                    Input input = new Input(entry.getKey(), entry.getValue().size());
-                    list.add(input);
-                }
-                inputList = list;
-
-                inputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
-
-                StringJoiner joiner = new StringJoiner("\n");
-                for (Input w : inputList) {
-                    String s = w.getValue() + " " +w.getWordCount();
-                    joiner.add(s);
-                }
-                return joiner.toString();
-            } catch (Exception e) {
+            //get the map for the next step of sizing the same word
+            Map<String, List<Input>> word_map =getListMap(word_count);
 
 
-                return "Calculate Error";
-            }
+            word_count = buildFrequenceList(word_map);
+
+            sort(word_count);
+
+            return buildOutputString(word_count);
+        } catch (Exception e) {
+            return "Calculate Error";
         }
     }
 
-
-    private Map<String,List<Input>> getListMap(List<Input> inputList) {
-        Map<String, List<Input>> map = new HashMap<>();
-        for (Input input :  inputList){
-//       map.computeIfAbsent(input.getValue(), k -> new ArrayList<>()).add(input);
-            if (!map.containsKey(input.getValue())){
-                ArrayList arr = new ArrayList<>();
-                arr.add(input);
-                map.put(input.getValue(), arr);
-            }
-
-            else {
-                map.get(input.getValue()).add(input);
-            }
-        }
-
-
-        return map;
+    private static List<Input> countWords(String[] word_list) {
+        List<Input> word_count = Arrays.stream(word_list)
+                .map(word -> new Input(word, 1))
+                .collect(Collectors.toList());
+        return word_count;
     }
+
+    private static List<Input> buildFrequenceList(Map<String, List<Input>> word_map) {
+        List<Input> list = word_map.entrySet().stream()
+                .map(entry -> new Input(entry.getKey(), entry.getValue().size()))
+                .collect(Collectors.toList());
+        return list;
+    }
+
+    private static String buildOutputString(List<Input> word_count) {
+        String result = word_count.stream()
+                .map(word -> word.getValue() + " " + word.getWordCount())
+                .collect(Collectors.joining("\n"));
+        return result;
+    }
+
+    private static void sort(List<Input> word_count) {
+        word_count.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
+    }
+
+
+    private Map<String, List<Input>> getListMap(List<Input> inputList) {
+        return inputList.stream().collect(Collectors.groupingBy(Input::getValue));
+    }
+
 
 
 }
