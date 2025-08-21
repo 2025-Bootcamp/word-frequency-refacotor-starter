@@ -1,76 +1,50 @@
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.StringJoiner;
-import java.io.CharArrayWriter;
+import java.util.stream.Collectors;
 
-import java.time.LocalDateTime;
 
 public class WordFrequencyGame {
-    public String getResult(String inputStr){
+    public String getResult(String inputStr) {
+        try {
+            List<Input> splitInputList = getSplitInputs(inputStr);
 
+            //get the map for the next step of sizing the same word
+            Map<String, List<Input>> splitInputMap = getListMap(splitInputList);
 
-        if (inputStr.split("\\s+").length==1) {
-            return inputStr + " 1";
-        } else {
+            List<Input> sortedSplitInputList = getSortedInputList(splitInputMap);
 
-            try {
-
-                //split the input string with 1 to n pieces of spaces
-                String[] arr = inputStr.split("\\s+");
-
-                List<Input> inputList = new ArrayList<>();
-                for (String s : arr) {
-                    Input input = new Input(s, 1);
-                    inputList.add(input);
-                }
-
-                //get the map for the next step of sizing the same word
-                Map<String, List<Input>> map =getListMap(inputList);
-
-                List<Input> list = new ArrayList<>();
-                for (Map.Entry<String, List<Input>> entry : map.entrySet()){
-                    Input input = new Input(entry.getKey(), entry.getValue().size());
-                    list.add(input);
-                }
-                inputList = list;
-
-                inputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
-
-                StringJoiner joiner = new StringJoiner("\n");
-                for (Input w : inputList) {
-                    String s = w.getValue() + " " +w.getWordCount();
-                    joiner.add(s);
-                }
-                return joiner.toString();
-            } catch (Exception e) {
-
-
-                return "Calculate Error";
-            }
+            return getJoinedString(sortedSplitInputList);
+        } catch (Exception e) {
+            return "Calculate Error";
         }
     }
 
+    private String getJoinedString(List<Input> sortedSplitInputList) {
+        return sortedSplitInputList.stream()
+                .map(w -> w.getValue() + " " + w.getWordCount())
+                .collect(Collectors.joining("\n"));
+    }
 
-    private Map<String,List<Input>> getListMap(List<Input> inputList) {
-        Map<String, List<Input>> map = new HashMap<>();
-        for (Input input :  inputList){
-//       map.computeIfAbsent(input.getValue(), k -> new ArrayList<>()).add(input);
-            if (!map.containsKey(input.getValue())){
-                ArrayList arr = new ArrayList<>();
-                arr.add(input);
-                map.put(input.getValue(), arr);
-            }
+    private List<Input> getSortedInputList(Map<String, List<Input>> map) {
+        return map.entrySet().stream()
+                .map(entry -> new Input(entry.getKey(), entry.getValue().size())).sorted((w1, w2) -> w2.getWordCount() - w1.getWordCount()).collect(Collectors.toList());
+    }
 
-            else {
-                map.get(input.getValue()).add(input);
-            }
-        }
+    private List<Input> getSplitInputs(String inputStr) {
+        //split the input string with 1 to n pieces of spaces
+        String[] arr = inputStr.split("\\s+");
 
-
-        return map;
+        List<Input> inputList = new ArrayList<>();
+        Arrays.stream(arr)
+                .forEach(s -> inputList.add(new Input(s, 1)));
+        return inputList;
     }
 
 
+    private Map<String, List<Input>> getListMap(List<Input> inputList) {
+        return inputList.stream()
+                .collect(Collectors.groupingBy(Input::getValue));
+    }
 }
