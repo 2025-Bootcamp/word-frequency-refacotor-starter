@@ -3,48 +3,45 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
-import java.io.CharArrayWriter;
-
-import java.time.LocalDateTime;
 
 public class WordFrequencyGame {
-    public String getResult(String inputStr){
+    public String getResult(String inputStr) {
 
 
-        if (inputStr.split("\\s+").length==1) {
+        if (inputStr.split("\\s+").length == 1) {
             return inputStr + " 1";
         } else {
 
             try {
 
                 //split the input string with 1 to n pieces of spaces
-                String[] arr = inputStr.split("\\s+");
+                String[] wordsList = inputStr.split("\\s+");
 
-                List<Input> inputList = new ArrayList<>();
-                for (String s : arr) {
-                    Input input = new Input(s, 1);
-                    inputList.add(input);
+                List<Input> inputWordsList = new ArrayList<>();
+                for (String word : wordsList) {
+                    inputWordsList.add(new Input(word, 1));
                 }
+                Map<String, Input> wordMap = new HashMap<>();
 
-                //get the map for the next step of sizing the same word
-                Map<String, List<Input>> map =getListMap(inputList);
-
-                List<Input> list = new ArrayList<>();
-                for (Map.Entry<String, List<Input>> entry : map.entrySet()){
-                    Input input = new Input(entry.getKey(), entry.getValue().size());
-                    list.add(input);
+                for (Input input : inputWordsList) {
+                    String word = input.getValue();
+                    if (wordMap.containsKey(word)) {
+                        wordMap.get(word).setWordCount(wordMap.get(word).getWordCount() + 1);
+                    } else {
+                        wordMap.put(word, input);
+                    }
                 }
-                inputList = list;
+                //排序
+                List<Input> resultList = new ArrayList<>(wordMap.values());
+                resultList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
 
-                inputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
-
-                StringJoiner joiner = new StringJoiner("\n");
-                for (Input w : inputList) {
-                    String s = w.getValue() + " " +w.getWordCount();
-                    joiner.add(s);
+                StringJoiner result = new StringJoiner("\n");
+                for (Input w : resultList) {
+                    String s = w.getValue() + " " + w.getWordCount();
+                    result.add(s);
                 }
-                return joiner.toString();
-            } catch (Exception e) {
+                return result.toString();
+            } catch (Exception error) {
 
 
                 return "Calculate Error";
@@ -53,21 +50,11 @@ public class WordFrequencyGame {
     }
 
 
-    private Map<String,List<Input>> getListMap(List<Input> inputList) {
+    private Map<String, List<Input>> getListMap(List<Input> inputList) {
         Map<String, List<Input>> map = new HashMap<>();
-        for (Input input :  inputList){
-//       map.computeIfAbsent(input.getValue(), k -> new ArrayList<>()).add(input);
-            if (!map.containsKey(input.getValue())){
-                ArrayList arr = new ArrayList<>();
-                arr.add(input);
-                map.put(input.getValue(), arr);
-            }
-
-            else {
-                map.get(input.getValue()).add(input);
-            }
+        for (Input input : inputList) {
+            map.computeIfAbsent(input.getValue(), k -> new ArrayList<>()).add(input);
         }
-
 
         return map;
     }
