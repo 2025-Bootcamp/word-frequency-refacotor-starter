@@ -6,38 +6,33 @@ public class WordFrequencyGame {
     public String getResult(String inputStr){
 
 
-        if (inputStr.split("\\s+").length==1) {
-            return inputStr + " 1";
-        } else {
+        if (inputStr.split("\\s+").length==1) return inputStr + " 1";
+        try {
+            //split the input string with 1 to n pieces of spaces
+            String[] word_list = inputStr.split("\\s+");
 
-            try {
+            List<Input> word_count = Arrays.stream(word_list)
+                    .map(word -> new Input(word, 1))
+                    .collect(Collectors.toList());
 
-                //split the input string with 1 to n pieces of spaces
-                String[] word_list = inputStr.split("\\s+");
+            //get the map for the next step of sizing the same word
+            Map<String, List<Input>> word_map =getListMap(word_count);
 
-                List<Input> word_count = Arrays.stream(word_list)
-                        .map(word -> new Input(word, 1))
-                        .collect(Collectors.toList());
+            List<Input> list = word_map.entrySet().stream()
+                    .map(entry -> new Input(entry.getKey(), entry.getValue().size()))
+                    .collect(Collectors.toList());
 
-                //get the map for the next step of sizing the same word
-                Map<String, List<Input>> word_map =getListMap(word_count);
+            word_count = list;
 
-                List<Input> list = word_map.entrySet().stream()
-                        .map(entry -> new Input(entry.getKey(), entry.getValue().size()))
-                        .collect(Collectors.toList());
+            word_count.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
 
-                word_count = list;
+            String result = word_count.stream()
+                    .map(word -> word.getValue() + " " + word.getWordCount())
+                    .collect(Collectors.joining("\n"));
 
-                word_count.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
-
-                String result = word_count.stream()
-                        .map(word -> word.getValue() + " " + word.getWordCount())
-                        .collect(Collectors.joining("\n"));
-
-                return result.toString();
-            } catch (Exception e) {
-                return "Calculate Error";
-            }
+            return result.toString();
+        } catch (Exception e) {
+            return "Calculate Error";
         }
     }
 
