@@ -3,73 +3,64 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
-import java.io.CharArrayWriter;
-
-import java.time.LocalDateTime;
+import java.util.stream.Collectors;
+import java.util.Arrays;  // Add this import
 
 public class WordFrequencyGame {
-    public String getResult(String inputStr){
-
-
-        if (inputStr.split("\\s+").length==1) {
-            return inputStr + " 1";
+    public String calculateWordFrequency(String input){
+        if (isLengthOneWord(input)) {
+            return input + " 1";
         } else {
 
             try {
+                List<Input> inputList = getInputList(input);
 
-                //split the input string with 1 to n pieces of spaces
-                String[] arr = inputStr.split("\\s+");
+                Map<String, List<Input>> wordFrequencyMap = getWordFrequencyMap(inputList);
 
-                List<Input> inputList = new ArrayList<>();
-                for (String s : arr) {
-                    Input input = new Input(s, 1);
-                    inputList.add(input);
-                }
+                StringJoiner wordFrequencyArray = getWordFrequencyArray(wordFrequencyMap);
 
-                //get the map for the next step of sizing the same word
-                Map<String, List<Input>> map =getListMap(inputList);
-
-                List<Input> list = new ArrayList<>();
-                for (Map.Entry<String, List<Input>> entry : map.entrySet()){
-                    Input input = new Input(entry.getKey(), entry.getValue().size());
-                    list.add(input);
-                }
-                inputList = list;
-
-                inputList.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
-
-                StringJoiner joiner = new StringJoiner("\n");
-                for (Input w : inputList) {
-                    String s = w.getValue() + " " +w.getWordCount();
-                    joiner.add(s);
-                }
-                return joiner.toString();
+                return wordFrequencyArray.toString();
             } catch (Exception e) {
-
-
                 return "Calculate Error";
             }
         }
     }
 
+    private static boolean isLengthOneWord(String input) {
+        return input.split("\\s+").length == 1;
+    }
 
-    private Map<String,List<Input>> getListMap(List<Input> inputList) {
-        Map<String, List<Input>> map = new HashMap<>();
-        for (Input input :  inputList){
-//       map.computeIfAbsent(input.getValue(), k -> new ArrayList<>()).add(input);
-            if (!map.containsKey(input.getValue())){
-                ArrayList arr = new ArrayList<>();
-                arr.add(input);
-                map.put(input.getValue(), arr);
+    private static StringJoiner getWordFrequencyArray(Map<String, List<Input>> wordFrequencyMap) {
+        List<Input> inputList;
+        inputList = wordFrequencyMap.entrySet().stream().map(entry -> new Input(entry.getKey(), entry.getValue().size())).collect(Collectors.toList());
+
+        inputList.sort((input1, input2) -> input2.getWordCount() - input1.getWordCount());
+
+        StringJoiner joiner = new StringJoiner("\n");
+        inputList.stream().map(w -> w.getValue() + " " + w.getWordCount()).forEach(joiner::add);
+        return joiner;
+    }
+
+    private static List<Input> getInputList(String input) {
+        String[] words = input.split("\\s+");
+        return Arrays.stream(words)
+                .map(s -> new Input(s, 1))
+                .collect(Collectors.toList());
+    }
+
+
+    private Map<String,List<Input>> getWordFrequencyMap(List<Input> inputList) {
+        Map<String, List<Input>> wordFrequencyMap = new HashMap<>();
+        inputList.forEach(input -> {
+            if (wordFrequencyMap.containsKey(input.getValue())) {
+                wordFrequencyMap.get(input.getValue()).add(input);
+            } else {
+                ArrayList wordGroup = new ArrayList<>();
+                wordGroup.add(input);
+                wordFrequencyMap.put(input.getValue(), wordGroup);
             }
-
-            else {
-                map.get(input.getValue()).add(input);
-            }
-        }
-
-
-        return map;
+        });
+        return wordFrequencyMap;
     }
 
 
