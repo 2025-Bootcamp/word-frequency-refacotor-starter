@@ -17,14 +17,11 @@ public class WordFrequencyGame {
             Map<String, List<Input>> word_map =getListMap(word_count);
 
 
-            List<Input> list = buildFrequenceList(word_map);
-
-            word_count = list;
+            word_count = buildFrequenceList(word_map);
 
             sort(word_count);
 
-            String result = buildOutputString(word_count);
-            return result;
+            return buildOutputString(word_count);
         } catch (Exception e) {
             return "Calculate Error";
         }
