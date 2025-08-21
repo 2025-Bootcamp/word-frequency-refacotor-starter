@@ -13,12 +13,12 @@ public class WordFrequencyGame {
             List<Input> splitInputList = getSplitInputs(inputStr);
 
             //get the map for the next step of sizing the same word
-            Map<String, List<Input>> map = getListMap(splitInputList);
+            Map<String, List<Input>> splitInputMap = getListMap(splitInputList);
 
-            splitInputList = getSortedInputList(map);
+            List<Input> sortedSolitInputList = getSortedInputList(splitInputMap);
 
             StringJoiner joiner = new StringJoiner("\n");
-            for (Input w : splitInputList) {
+            for (Input w : sortedSolitInputList) {
                 String s = w.getValue() + " " + w.getWordCount();
                 joiner.add(s);
             }
